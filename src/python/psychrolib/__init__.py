@@ -614,22 +614,25 @@ def GetTWetBulbFromHumRatio(TDryBulb: float, HumRatio: float, Pressure: float) -
         raise ValueError("Humidity ratio cannot be negative")
     BoundedHumRatio = max(HumRatio, MIN_HUM_RATIO)
 
-    TDewPoint = GetTDewPointFromHumRatio(TDryBulb, BoundedHumRatio, Pressure)
-
-    # Initial guesses
+    crosses_boiling = GetSatVapPres(TDryBulb) >= Pressure
     TWetBulbSup = TDryBulb
-    TWetBulbInf = TDewPoint
+    if crosses_boiling:
+        # A dew-point estimate can reach boiling for steam-rich air.
+        # Start at the lower limit of the saturation-pressure correlation.
+        TWetBulbInf = -148.0 if isIP() else -100.0
+        if GetSatVapPres(TWetBulbInf) >= Pressure:
+            raise ValueError("No sub-boiling temperature in the correlation range")
+    else:
+        TWetBulbInf = GetTDewPointFromHumRatio(TDryBulb, BoundedHumRatio, Pressure)
     TWetBulb = (TWetBulbInf + TWetBulbSup) / 2
 
     index = 1
     # Bisection loop
     while ((TWetBulbSup - TWetBulbInf) > PSYCHROLIB_TOLERANCE):
-
-        # Compute humidity ratio at temperature Tstar
-        Wstar = GetHumRatioFromTWetBulb(TDryBulb, TWetBulb, Pressure)
-
-        # Get new bounds
-        if Wstar > BoundedHumRatio:
+        # A trial at or above boiling exceeds every finite-humidity root.
+        # Skip the saturation humidity calculation at those temperatures.
+        if ((crosses_boiling and GetSatVapPres(TWetBulb) >= Pressure)
+                or GetHumRatioFromTWetBulb(TDryBulb, TWetBulb, Pressure) > BoundedHumRatio):
             TWetBulbSup = TWetBulb
         else:
             TWetBulbInf = TWetBulb
@@ -641,6 +644,8 @@ def GetTWetBulbFromHumRatio(TDryBulb: float, HumRatio: float, Pressure: float) -
             raise ValueError("Convergence not reached in GetTWetBulbFromHumRatio. Stopping.")
 
         index = index + 1
+    if crosses_boiling and GetSatVapPres(TWetBulb) >= Pressure:
+        return TWetBulbInf
     return TWetBulb
 
 def GetHumRatioFromTWetBulb(TDryBulb: float, TWetBulb: float, Pressure: float) -> float:
