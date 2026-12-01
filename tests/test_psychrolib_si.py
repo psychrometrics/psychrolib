@@ -126,6 +126,18 @@ def test_HumRatio_TWetBulb(psy):
     assert psy.GetTWetBulbFromHumRatio(-5,1e-09,95461) == psy.GetTWetBulbFromHumRatio(-5,1e-07,95461)
 
 
+@pytest.mark.parametrize('psy', ['Python'], indirect=True)
+@pytest.mark.parametrize('TDryBulb, Pressure, expected', [
+    (150, 101325, 87.69204),
+    (160, 60000, 74.87417),
+], ids=['issue-96', 'reduced-pressure'])
+def test_TWetBulb_at_hot_dry_bulb(psy, TDryBulb, Pressure, expected):
+    # Reference temperatures independently solve the ASHRAE wet-bulb heat balance.
+    TWetBulb = psy.GetTWetBulbFromHumRatio(TDryBulb, 1.0, Pressure)
+    assert TWetBulb == pytest.approx(expected, abs=0.001)
+    assert psy.GetSatVapPres(TWetBulb) < Pressure
+
+
 ###############################################################################
 # Dry air calculations
 ###############################################################################
