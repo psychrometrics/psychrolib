@@ -951,7 +951,7 @@ def GetTDryBulbFromEnthalpyAndHumRatio(MoistAirEnthalpy: float, HumRatio: float)
 
 
     Args:
-        MoistAirEnthalpy : Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹
+        MoistAirEnthalpy : Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
         HumRatio : Humidity ratio in lb_H₂O lb_Air⁻¹ [IP] or kg_H₂O kg_Air⁻¹ [SI]
 
     Returns:
@@ -980,7 +980,7 @@ def GetHumRatioFromEnthalpyAndTDryBulb(MoistAirEnthalpy: float, TDryBulb: float)
 
 
     Args:
-        MoistAirEnthalpy : Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹
+        MoistAirEnthalpy : Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
         TDryBulb : Dry-bulb temperature in °F [IP] or °C [SI]
 
     Returns:
@@ -1084,7 +1084,7 @@ def GetSatAirEnthalpy(TDryBulb: float, Pressure: float) -> float:
         Pressure: Atmospheric pressure in Psi [IP] or Pa [SI]
 
     Returns:
-        Saturated air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹ [SI]
+        Saturated air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
 
     Reference:
         ASHRAE Handbook - Fundamentals (2017) ch. 1
@@ -1159,10 +1159,14 @@ def GetMoistAirEnthalpy(TDryBulb: float, HumRatio: float) -> float:
         HumRatio : Humidity ratio in lb_H₂O lb_Air⁻¹ [IP] or kg_H₂O kg_Air⁻¹ [SI]
 
     Returns:
-        Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹
+        Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
 
     Reference:
         ASHRAE Handbook - Fundamentals (2017) ch. 1 eqn 30
+
+    Notes:
+        The result is per unit mass of dry air. For enthalpy per unit mass of
+        the moist-air mixture, divide the result by (1 + HumRatio).
 
     """
     if HumRatio < 0:
@@ -1393,7 +1397,7 @@ def CalcPsychrometricsFromTWetBulb(TDryBulb: float, TWetBulb: float, Pressure: f
         Dew-point temperature in °F [IP] or °C [SI]
         Relative humidity in range [0, 1]
         Partial pressure of water vapor in moist air in Psi [IP] or Pa [SI]
-        Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹ [SI]
+        Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
         Specific volume of moist air in ft³ lb⁻¹ [IP] or in m³ kg⁻¹ [SI]
         Degree of saturation [unitless]
 
@@ -1423,7 +1427,7 @@ def CalcPsychrometricsFromTDewPoint(TDryBulb: float, TDewPoint: float, Pressure:
         Wet-bulb temperature in °F [IP] or °C [SI]
         Relative humidity in range [0, 1]
         Partial pressure of water vapor in moist air in Psi [IP] or Pa [SI]
-        Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹ [SI]
+        Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
         Specific volume of moist air in ft³ lb⁻¹ [IP] or in m³ kg⁻¹ [SI]
         Degree of saturation [unitless]
 
@@ -1453,7 +1457,7 @@ def CalcPsychrometricsFromRelHum(TDryBulb: float, RelHum: float, Pressure: float
         Wet-bulb temperature in °F [IP] or °C [SI]
         Dew-point temperature in °F [IP] or °C [SI].
         Partial pressure of water vapor in moist air in Psi [IP] or Pa [SI]
-        Moist air enthalpy in Btu lb⁻¹ [IP] or J kg⁻¹ [SI]
+        Moist air enthalpy in Btu lb⁻¹ of dry air [IP] or J kg⁻¹ of dry air [SI]
         Specific volume of moist air in ft³ lb⁻¹ [IP] or in m³ kg⁻¹ [SI]
         Degree of saturation [unitless]
 

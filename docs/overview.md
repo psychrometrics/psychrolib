@@ -15,6 +15,19 @@ Relationships between these various functions are illustrated in Figure 1. To co
 <p align="center"><img src="../assets/psychrolib_relationships.svg" alt="Psychrometric relationships"></p>
 <p align="center"><b>Figure 1</b> - Psychrometric relationships.</p>
 
+## Enthalpy mass basis
+
+Moist-air enthalpy values returned or accepted by PsychroLib are expressed per
+unit mass of **dry air**: J/kg of dry air in SI units and Btu/lb of dry air in IP
+units. This applies to `GetMoistAirEnthalpy`, `GetSatAirEnthalpy`, the inverse
+enthalpy functions, and the `CalcPsychrometricsFrom...` utility functions.
+
+The humidity ratio `W` is the mass of water vapour per unit mass of dry air.
+To express a returned enthalpy `h` per unit mass of the moist-air mixture, use
+`h / (1 + W)`. For example, `GetMoistAirEnthalpy(30, 0.02)` in SI units returns
+81,316 J/kg of dry air, equivalent to approximately 79,722 J/kg of moist air.
+When passing enthalpy to an inverse function, use the dry-air basis.
+
 ## Available functions
 
 The following psychrometric functions are currently available across all the supported languages:
