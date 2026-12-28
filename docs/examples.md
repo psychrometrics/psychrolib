@@ -16,6 +16,21 @@ From the python interactive shell:
 TDewPoint: 21.309397163661785 degree C
 ```
 
+#### Absolute humidity
+
+Absolute humidity is the mass of water vapor per unit volume of moist air. In SI units, divide the vapor pressure in pascals by the product of the specific gas constant for water vapor and the absolute temperature in kelvins. This gives kg/m³ without requiring atmospheric pressure.
+
+```python
+>>> import psychrolib
+>>> psychrolib.SetUnitSystem(psychrolib.SI)
+>>> vap_pres = psychrolib.GetVapPresFromRelHum(25.0, 0.50)  # 25 °C, 50% RH
+>>> temp_k = psychrolib.GetTKelvinFromTCelsius(25.0)
+>>> r_v = 461.5  # J/(kg·K)
+>>> abs_hum = vap_pres / (r_v * temp_k)
+>>> print(f'{1000 * abs_hum:.2f} g/m³')
+11.52 g/m³
+```
+
 ### C
 
 Create a source file for your program and include the following:
